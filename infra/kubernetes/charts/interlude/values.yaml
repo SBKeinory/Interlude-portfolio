@@ -1,0 +1,87 @@
+global:
+  imageTag: portfolio
+  imagePullSecrets: 
+    - name: ghcr-pull
+
+catalog:
+  replicaCount: 1
+  image:
+    repository: ghcr.io/sbkeinory/interlude-portfolio-catalog
+    pullPolicy: IfNotPresent
+  service:
+    type: ClusterIP
+    port: 8001
+    annotations: {}
+  resources: 
+    requests:
+      cpu: 100m
+      memory: 128Mi
+    limits:
+      cpu: 500m
+      memory: 256Mi
+
+booking:
+  replicaCount: 1
+  image:
+    repository: ghcr.io/sbkeinory/interlude-portfolio-booking
+    pullPolicy: IfNotPresent
+  service:
+    type: ClusterIP
+    port: 8002
+    annotations: {}
+  resources: 
+    requests:
+      cpu: 200m
+      memory: 128Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+  catalogUrl: http://catalog:8001
+  migration:
+    resources:
+      requests:
+        cpu: 100m
+        memory: 128Mi
+      limits:
+        cpu: 500m
+        memory: 256Mi
+
+frontend:
+  replicaCount: 1
+  image:
+    repository: ghcr.io/sbkeinory/interlude-portfolio-frontend
+    pullPolicy: IfNotPresent
+  service:
+    type: ClusterIP
+    port: 8080
+  resources: 
+    requests:
+      cpu: 50m
+      memory: 64Mi
+    limits:
+      cpu: 200m
+      memory: 128Mi
+
+ingress:
+  className: traefik
+  host: interlude.test
+
+postgres:
+  image:
+    repository: postgres
+    tag: 17-bookworm
+  service:
+    port: 5432
+    type: ClusterIP
+  persistence:
+    storageClassName: local-path
+    size: 2Gi
+  auth:
+    existingSecret: postgres-auth
+  resources: 
+    requests:
+      cpu: 250m
+      memory: 256Mi
+    limits:
+      cpu: 1000m
+      memory: 768Mi

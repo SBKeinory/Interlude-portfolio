@@ -1,0 +1,15 @@
+[Unit]
+Description=Interlude Booking API
+After=postgresql.service interlude-catalog.service
+Wants=postgresql.service interlude-catalog.service
+
+[Service]
+Type=exec
+User=devops
+WorkingDirectory=/srv/interlude
+ExecStart=/srv/interlude/.venv/bin/uvicorn interlude_booking.app:create_app --factory --host 127.0.0.1 --port 8002
+Restart=on-failure
+RestartSec=10s
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,6 @@
+apiVersion: v2
+name: interlude
+version: 0.1.0
+description: Helm chart for the Interlude ticket reservation platform
+type: application
+appVersion: "0.1.0"

@@ -1,0 +1,18 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: booking
+  namespace: {{ .Release.Namespace }}
+   {{- with .Values.booking.service.annotations }}
+  annotations:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+spec:
+  type: {{ .Values.booking.service.type }}
+  selector:
+    app: booking
+  ports:
+    - protocol: TCP
+      port: {{ .Values.booking.service.port }}
+      targetPort: {{ .Values.booking.service.port }}
+      

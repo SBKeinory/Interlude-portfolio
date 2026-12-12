@@ -1,0 +1,45 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: catalog
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app: catalog
+spec:
+  replicas: {{ .Values.catalog.replicaCount }}
+  selector: 
+    matchLabels:
+      app: catalog
+  template: 
+    metadata:
+      labels:
+        app: catalog
+    spec:
+      containers: 
+        - name: catalog
+          image: "{{ .Values.catalog.image.repository }}:{{ .Values.global.imageTag }}"
+          imagePullPolicy: {{ .Values.catalog.image.pullPolicy }}
+          ports:
+          - containerPort: {{ .Values.catalog.service.port }}
+          resources:
+            {{- toYaml .Values.catalog.resources | nindent 12 }}
+          livenessProbe:
+            httpGet:
+              path: /health/live
+              port: {{ .Values.catalog.service.port }}
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            timeoutSeconds: 2
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /health/ready
+              port: {{ .Values.catalog.service.port }}
+            initialDelaySeconds: 2
+            periodSeconds: 5
+            timeoutSeconds: 2
+            failureThreshold: 3
+            
+      imagePullSecrets:
+        {{- toYaml .Values.global.imagePullSecrets | nindent 8 }}
+          

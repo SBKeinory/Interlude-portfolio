@@ -1,0 +1,16 @@
+services:
+  catalog:
+    build: !reset null
+    image: "ghcr.io/sbkeinory/interlude-portfolio-catalog:${INTERLUDE_IMAGE_TAG:?Tag is required}"
+
+  booking:
+    build: !reset null
+    image: "ghcr.io/sbkeinory/interlude-portfolio-booking:${INTERLUDE_IMAGE_TAG:?Tag is required}"
+
+  migrate:
+    build: !reset null
+    image: "ghcr.io/sbkeinory/interlude-portfolio-booking:${INTERLUDE_IMAGE_TAG:?Tag is required}"
+
+  frontend:
+    build: !reset null
+    image: "ghcr.io/sbkeinory/interlude-portfolio-frontend:${INTERLUDE_IMAGE_TAG:?Tag is required}"

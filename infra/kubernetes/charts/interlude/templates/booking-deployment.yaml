@@ -1,0 +1,50 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: booking
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app: booking
+spec:
+  replicas: {{ .Values.booking.replicaCount }}
+  selector: 
+    matchLabels:
+      app: booking
+  template: 
+    metadata:
+      labels:
+        app: booking
+    spec:
+      containers: 
+        - name: booking
+          image: "{{ .Values.booking.image.repository }}:{{ .Values.global.imageTag }}"
+          imagePullPolicy: {{ .Values.booking.image.pullPolicy }}
+          ports:
+          - containerPort: {{ .Values.booking.service.port }}
+          resources:
+            {{- toYaml .Values.booking.resources | nindent 12 }}
+          livenessProbe:
+            httpGet:
+              path: /health/live
+              port: {{ .Values.booking.service.port }}
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            timeoutSeconds: 2
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /health/ready
+              port: {{ .Values.booking.service.port }}
+            initialDelaySeconds: 2
+            periodSeconds: 5
+            timeoutSeconds: 2
+            failureThreshold: 3
+          envFrom:
+            - secretRef:
+                name: booking-db
+            - configMapRef:
+                name: booking-config
+            
+      imagePullSecrets:
+        {{- toYaml .Values.global.imagePullSecrets | nindent 8 }}
+          

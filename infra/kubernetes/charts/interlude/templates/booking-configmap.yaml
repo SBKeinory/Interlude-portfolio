@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: booking-config
+  namespace: {{ .Release.Namespace }}
+  labels: 
+    app: booking
+data:
+  BOOKING_CATALOG_URL: {{ .Values.booking.catalogUrl | quote }}

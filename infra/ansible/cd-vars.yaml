@@ -1,0 +1,4 @@
+---
+ansible_become_password: "{{ lookup('ansible.builtin.env', 'INTERLUDE_BECOME_PASSWORD') }}"
+vault_postgres_admin_password: "{{ lookup('ansible.builtin.env', 'INTERLUDE_POSTGRES_ADMIN_PASSWORD') }}"
+vault_postgres_app_password: "{{ lookup('ansible.builtin.env', 'INTERLUDE_POSTGRES_APP_PASSWORD') }}"

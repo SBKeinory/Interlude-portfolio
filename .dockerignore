@@ -1,0 +1,17 @@
+.git
+**/.env
+**/.venv/
+**/__pycache__/
+**/node_modules/
+Interlude_TZ_v1.0.md
+Interlude_WORK_HANDOFF.md
+**/.env.*
+**/dist/
+.idea/
+.pytest_cache/
+.ruff_cache/
+**/docs/
+apps/frontend/design/
+**/AGENTS.md
+**/inventory.ini
+**/vault.yaml

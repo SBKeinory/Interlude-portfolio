@@ -1,0 +1,57 @@
+---
+- name: Create Interlude deployment directory
+  ansible.builtin.file:
+    path: /opt/interlude
+    state: directory
+    owner: "{{ ansible_user }}"
+    mode: "0750"
+
+- name: Clone Interlude repository
+  ansible.builtin.git:
+    repo: "{{ interlude_repo_url | default('https://github.com/SBKeinory/Interlude-portfolio.git') }}"
+    version: "{{ interlude_revision }}"
+    dest: /opt/interlude
+  become: false
+
+- name: Render Booking environment configuration
+  ansible.builtin.template:
+    src: booking.env.j2
+    dest: /opt/interlude/.env.booking
+    owner: "{{ ansible_user }}"
+    mode: "0600"
+  no_log: true
+
+- name: Render PostgreSQL environment configuration
+  ansible.builtin.template:
+    src: postgres.env.j2
+    dest: /opt/interlude/.env.postgres
+    owner: "{{ ansible_user }}"
+    mode: "0600"
+  no_log: true
+
+- name: Render deployment environment configuration
+  ansible.builtin.template:
+    src: deploy.env.j2
+    dest: /opt/interlude/.env.deploy
+    owner: "{{ ansible_user }}"
+    mode: "0600"
+
+- name: Deploy Interlude from GHCR images
+  community.docker.docker_compose_v2:
+    project_src: /opt/interlude
+    files: 
+      - compose.yaml 
+      - compose.deploy.yaml
+    env_files:
+      - .env.deploy
+    state: present
+    build: never
+    pull: missing
+    wait: true
+    wait_timeout: 180
+
+- name: Verify Interlude API availability
+  ansible.builtin.uri:
+    url: http://127.0.0.1:18081/api/v1/events
+    method: GET
+    status_code: 200

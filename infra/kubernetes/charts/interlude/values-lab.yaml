@@ -1,0 +1,14 @@
+ingress:
+  host: interlude-helm.test
+
+catalog:
+  service:
+    annotations:
+      prometheus.io/scrape: "true"
+      prometheus.io/path: "/metrics"
+
+booking:
+  service:
+    annotations:
+      prometheus.io/scrape: "true"
+      prometheus.io/path: "/metrics"

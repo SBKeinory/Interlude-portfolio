@@ -1,0 +1,55 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: booking
+  namespace: interlude
+  labels:
+    app: booking
+spec:
+  replicas: 1
+  selector: 
+    matchLabels:
+      app: booking
+  template: 
+    metadata:
+      labels:
+        app: booking
+    spec:
+      containers: 
+        - name: booking
+          image: ghcr.io/sbkeinory/interlude-portfolio-booking:portfolio
+          imagePullPolicy: IfNotPresent
+          ports:
+          - containerPort: 8002
+          resources:
+            requests:
+              cpu: 200m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+          livenessProbe:
+            httpGet:
+              path: /health/live
+              port: 8002
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            timeoutSeconds: 2
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /health/ready
+              port: 8002
+            initialDelaySeconds: 2
+            periodSeconds: 5
+            timeoutSeconds: 2
+            failureThreshold: 3
+          envFrom:
+            - secretRef:
+                name: booking-db
+            - configMapRef:
+                name: booking-config
+            
+      imagePullSecrets:
+        - name: ghcr-pull
+          

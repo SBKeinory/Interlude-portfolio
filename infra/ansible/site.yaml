@@ -1,0 +1,17 @@
+---
+- name: Provision Interlude server
+  hosts: interlude
+  become: true
+
+  pre_tasks:
+    - name: Validate deployment revision
+      ansible.builtin.assert:
+        that:
+          - interlude_revision is defined
+          - interlude_revision is match('^[a-f0-9]{40}$')
+        fail_msg: "interlude_revision must be a valid 40-character Git commit SHA."
+        
+  roles:
+    - common
+    - docker
+    - deploy

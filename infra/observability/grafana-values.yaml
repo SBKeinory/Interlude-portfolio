@@ -1,0 +1,14 @@
+persistence:
+  enabled: true
+  storageClassName: local-path
+  size: 1Gi
+datasources:
+  datasources.yaml:
+    apiVersion: 1
+    datasources:
+      - name: Prometheus
+        uid: prometheus
+        type: prometheus
+        access: proxy
+        url: http://prometheus-server.monitoring.svc:80
+        isDefault: true

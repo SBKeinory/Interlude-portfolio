@@ -1,0 +1,32 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: booking-migrate-{{ .Release.Revision }}
+  namespace: {{ .Release.Namespace }}
+spec:
+  backoffLimit: 2
+  activeDeadlineSeconds: 300
+  template:
+    spec:
+      restartPolicy: Never
+      initContainers:
+        - name: wait-for-postgres
+          image: "{{ .Values.postgres.image.repository }}:{{ .Values.postgres.image.tag }}"
+          command: ["sh", "-c"]
+          args:
+            - |
+              until pg_isready -h postgres -p {{ .Values.postgres.service.port }}; do
+                sleep 2
+              done
+      containers:
+        - name: booking-migrate
+          image: "{{ .Values.booking.image.repository }}:{{ .Values.global.imageTag }}"
+          command: ["alembic", "upgrade", "head"]
+          envFrom:
+            - secretRef:
+                name: booking-db
+          resources:
+            {{- toYaml .Values.booking.migration.resources | nindent 12 }}
+      imagePullSecrets: 
+        {{- toYaml .Values.global.imagePullSecrets | nindent 8 }}
+        
